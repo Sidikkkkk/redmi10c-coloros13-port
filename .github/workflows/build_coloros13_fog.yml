@@ -174,8 +174,8 @@ jobs:
             "${{ steps.resolve.outputs.base_url }}" \
             "downloads/baserom.${BASE_EXT}" \
             "Redmi 10C Base ROM (${{ steps.resolve.outputs.base_ver }})"
-          # Extract only needed Redmi 10C partitions to conserve runner disk
-          BASE_PARTS="boot,vendor_boot,dtbo,vbmeta,vbmeta_system,vbmeta_vendor,vendor,odm,product,mi_ext"
+          # Extract only needed Redmi 10C partitions (skip 4.9 GB Xiaomi product & system)
+          BASE_PARTS="boot,vendor_boot,dtbo,vbmeta,vbmeta_system,vbmeta_vendor,vendor,odm,mi_ext"
           bash scripts/unpack_rom.sh "downloads/baserom.${BASE_EXT}" "build/baserom" "base" "$BASE_PARTS"
 
       - name: Download & Unpack OnePlus 8T Donor OTA

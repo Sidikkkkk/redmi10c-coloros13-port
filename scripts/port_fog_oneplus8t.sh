@@ -185,16 +185,16 @@ if [[ -f "$PORT_IMAGES/vendor/etc/group" ]]; then
 fi
 rm -rf "$PORT_IMAGES/vendor"
 
-# Locate Xiaomi ODM root (standalone /odm or /vendor/odm)
+# Locate Xiaomi ODM root (standalone /odm if present in base, else /vendor/odm)
 if [[ -d "$BASE_IMAGES/odm" ]]; then
     ODM_ROOT="$BASE_IMAGES/odm"
-elif [[ -d "$BASE_IMAGES/vendor/odm" ]]; then
-    ODM_ROOT="$BASE_IMAGES/vendor/odm"
+    ODM_PROP_PREFIX="/odm"
 else
-    mkdir -p "$BASE_IMAGES/odm"
-    ODM_ROOT="$BASE_IMAGES/odm"
+    mkdir -p "$BASE_IMAGES/vendor/odm"
+    ODM_ROOT="$BASE_IMAGES/vendor/odm"
+    ODM_PROP_PREFIX="/vendor/odm"
 fi
-log PORT "Xiaomi ODM root: $ODM_ROOT"
+log PORT "Xiaomi ODM root: $ODM_ROOT (runtime prefix: $ODM_PROP_PREFIX)"
 
 copy_matching_from_port_odm() {
     local src="$PORT_IMAGES/odm"
@@ -256,7 +256,7 @@ mkdir -p "$(dirname "$ODM_ETC_PROP")"
             printf 'import /%s/build.prop\n' "$part"
         fi
     done
-    echo "import /odm/build.prop"
+    printf 'import %s/build.prop\n' "$ODM_PROP_PREFIX"
 } > "$ODM_ETC_PROP"
 rm -rf "$PORT_IMAGES/odm"
 

@@ -67,8 +67,25 @@ else
         log UNPACK "Detected A/B OTA ZIP with payload.bin"
         PDG_ARGS=(-o "$IMAGES_DIR" -c "$(nproc)")
         if [[ -n "$PARTITIONS_CSV" ]]; then
-            PDG_ARGS+=(-p "$PARTITIONS_CSV")
-            log UNPACK "Selective payload extraction: $PARTITIONS_CSV"
+            # Intersect requested partitions with partitions actually present in payload.bin
+            # (payload-dumper-go v2 exits with error if any requested partition is absent)
+            AVAIL_RAW=$(payload-dumper-go -l "$ARCHIVE" 2>&1 || true)
+            FILTERED_CSV=$(python3 - "$PARTITIONS_CSV" "$AVAIL_RAW" <<'PY'
+import re, sys
+req = [p.strip() for p in sys.argv[1].split(",") if p.strip()]
+avail_text = sys.argv[2]
+avail = set(re.findall(r'\b([a-zA-Z0-9_]+)\s*\(', avail_text))
+if avail:
+    kept = [p for p in req if p in avail]
+    print(",".join(kept))
+else:
+    print(sys.argv[1])
+PY
+)
+            if [[ -n "$FILTERED_CSV" ]]; then
+                PDG_ARGS+=(-p "$FILTERED_CSV")
+                log UNPACK "Selective payload extraction (matched): $FILTERED_CSV"
+            fi
         fi
         # payload-dumper-go v2+ can read payload.bin directly from ZIP (saves GBs of disk!)
         if ! payload-dumper-go "${PDG_ARGS[@]}" "$ARCHIVE"; then
