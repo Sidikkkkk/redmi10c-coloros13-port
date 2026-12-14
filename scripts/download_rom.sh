@@ -18,7 +18,7 @@ ALT_URL="${4:-}"
 mkdir -p "$(dirname "$OUT_FILE")"
 
 is_oplus_cdn() {
-    [[ "$1" =~ (allawnofs|allawntech|oppomobile|heytapdownload|oplus|oneplus) ]]
+    [[ "$1" =~ (allawnofs|allawnfs|allawntech|oppomobile|heytapdownload|oplus|oneplus) ]]
 }
 
 try_download() {

@@ -4,69 +4,81 @@
   "soc": "SM8250",
   "android_target": 13,
   "branch_letter": "F",
-  "notes": "OnePlus 8T CN (KB2000) ships ColorOS 13.1; GLO/EU/IN (KB2005/KB2003/KB2001) ship OxygenOS 13.1 (same OPlus codebase with GMS & Indonesian language built-in).",
+  "notes": "Verified live official CDN full OTA packages for OnePlus 8T ColorOS 13.1 (CN KB2000) and OxygenOS 13.1 (EU KB2003 / IN KB2001).",
   "variants": {
     "KB2000_CN_ColorOS13": {
-      "label": "OnePlus 8T CN — ColorOS 13.1 (Android 13)",
+      "label": "OnePlus 8T CN — ColorOS 13.1.0.186(CN01) F.73 (Android 13)",
       "os": "ColorOS 13.1",
+      "version": "KB2000_13.1.0.186_F.73",
       "model": "KB2000",
       "product": "KB2000",
       "server": "CN",
       "nv": "10010111",
+      "direct_urls": [
+        "https://gauss-opexcostmanual-cn.allawnfs.com/remove-4e4e7fb5784ae228b026011239ca679f/component-ota/24/02/27/ffab7952ff814d9d97e76bab4ae8754d.zip",
+        "https://gauss-otacostauto-cn.allawnfs.com/remove-be188466a69ce0c4bcb0edc8ba4fbc5e/component-ota/23/12/12/fb59e20054344a45807b1214b2df0c53.zip",
+        "https://gauss-otacostauto-cn.allawnfs.com/remove-495c09c0f1deacaf9ed78b6eee81001a/component-ota/23/08/10/9762b58b42504a3f96248fb68e05125e.zip"
+      ],
       "fallback_nvs": ["", "10010111"],
       "ota_candidates": [
         "KB2000_11.F.01_0001_100001010000",
-        "KB2000_11.F.13_2130_202211010000",
-        "KB2000_11.F.63_2630_202306010000",
-        "KB2000_11.C.36_1360_202209010000"
-      ],
-      "android": 13
-    },
-    "KB2005_GLO_OxygenOS13": {
-      "label": "OnePlus 8T Global/NA — OxygenOS 13.1 (Android 13, GMS + ID)",
-      "os": "OxygenOS 13.1",
-      "model": "KB2005",
-      "product": "KB2005",
-      "server": "GL",
-      "nv": "10100111",
-      "fallback_nvs": ["", "10100111", "01000100"],
-      "ota_candidates": [
-        "KB2005_11.F.01_0001_100001010000",
-        "KB2005_11.F.13_2130_202211010000",
-        "KB2005_11.F.63_2630_202306010000",
-        "KB2005_11.C.36_1360_202209010000"
+        "KB2000_11.F.63_2630_202306010000"
       ],
       "android": 13
     },
     "KB2003_EU_OxygenOS13": {
-      "label": "OnePlus 8T Europe — OxygenOS 13.1 (Android 13, GMS + ID)",
+      "label": "OnePlus 8T Europe/Global — OxygenOS 13.1.0.583(EX01) F.70 (Android 13, GMS + ID)",
       "os": "OxygenOS 13.1",
+      "version": "KB2003_13.1.0.583_F.70",
       "model": "KB2003",
       "product": "KB2003",
       "server": "EU",
       "nv": "01000100",
+      "direct_urls": [
+        "https://gauss-opexcostmanual-in.allawnofs.com/remove-f1e99f15217f5a330f776635f53f5bf8/component-ota/23/12/05/dcc6166fa7c045da9cbf2cc154178416.zip",
+        "https://gauss-opexcostmanual-eu.allawnofs.com/remove-f1e99f15217f5a330f776635f53f5bf8/component-ota/23/12/05/dcc6166fa7c045da9cbf2cc154178416.zip",
+        "https://gauss-opexcostmanual-sg.allawnofs.com/remove-f1e99f15217f5a330f776635f53f5bf8/component-ota/23/12/05/dcc6166fa7c045da9cbf2cc154178416.zip"
+      ],
       "fallback_nvs": ["01000100", ""],
       "ota_candidates": [
-        "KB2003_11.F.01_0001_100001010000",
-        "KB2003_11.F.13_2130_202211010000",
-        "KB2003_11.F.63_2630_202306010000",
-        "KB2003_11.C.36_1360_202209010000"
+        "KB2003_11.F.01_0001_100001010000"
       ],
       "android": 13
     },
     "KB2001_IN_OxygenOS13": {
-      "label": "OnePlus 8T India — OxygenOS 13.1 (Android 13, GMS + ID)",
+      "label": "OnePlus 8T India — OxygenOS 13.1.0.583(EX01) F.70 (Android 13, GMS + ID)",
       "os": "OxygenOS 13.1",
+      "version": "KB2001_13.1.0.583_F.70",
       "model": "KB2001",
       "product": "KB2001",
       "server": "IN",
       "nv": "00011011",
+      "direct_urls": [
+        "https://gauss-opexcostmanual-in.allawnofs.com/remove-aac71cb3b2e63e0a13f1ed972aafcc5e/component-ota/23/12/05/b6ebf66e34bf4caa8a1cd77813488171.zip",
+        "https://gauss-opexcostmanual-eu.allawnofs.com/remove-aac71cb3b2e63e0a13f1ed972aafcc5e/component-ota/23/12/05/b6ebf66e34bf4caa8a1cd77813488171.zip",
+        "https://gauss-opexcostmanual-sg.allawnofs.com/remove-aac71cb3b2e63e0a13f1ed972aafcc5e/component-ota/23/12/05/b6ebf66e34bf4caa8a1cd77813488171.zip"
+      ],
       "fallback_nvs": ["00011011", ""],
       "ota_candidates": [
-        "KB2001_11.F.01_0001_100001010000",
-        "KB2001_11.F.13_2130_202211010000",
-        "KB2001_11.F.63_2630_202306010000",
-        "KB2001_11.C.36_1360_202209010000"
+        "KB2001_11.F.01_0001_100001010000"
+      ],
+      "android": 13
+    },
+    "KB2005_GLO_OxygenOS13": {
+      "label": "OnePlus 8T Global — OxygenOS 13.1.0.583(EX01) F.70 (Android 13, GMS + ID)",
+      "os": "OxygenOS 13.1",
+      "version": "KB2003_13.1.0.583_F.70",
+      "model": "KB2005",
+      "product": "KB2005",
+      "server": "GL",
+      "nv": "10100111",
+      "direct_urls": [
+        "https://gauss-opexcostmanual-in.allawnofs.com/remove-f1e99f15217f5a330f776635f53f5bf8/component-ota/23/12/05/dcc6166fa7c045da9cbf2cc154178416.zip",
+        "https://gauss-opexcostmanual-in.allawnofs.com/remove-aac71cb3b2e63e0a13f1ed972aafcc5e/component-ota/23/12/05/b6ebf66e34bf4caa8a1cd77813488171.zip"
+      ],
+      "fallback_nvs": ["", "10100111"],
+      "ota_candidates": [
+        "KB2005_11.F.01_0001_100001010000"
       ],
       "android": 13
     }
