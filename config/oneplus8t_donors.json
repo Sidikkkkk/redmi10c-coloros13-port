@@ -1,0 +1,74 @@
+{
+  "device_name": "OnePlus 8T",
+  "codename": "kebab",
+  "soc": "SM8250",
+  "android_target": 13,
+  "branch_letter": "F",
+  "notes": "OnePlus 8T CN (KB2000) ships ColorOS 13.1; GLO/EU/IN (KB2005/KB2003/KB2001) ship OxygenOS 13.1 (same OPlus codebase with GMS & Indonesian language built-in).",
+  "variants": {
+    "KB2000_CN_ColorOS13": {
+      "label": "OnePlus 8T CN — ColorOS 13.1 (Android 13)",
+      "os": "ColorOS 13.1",
+      "model": "KB2000",
+      "product": "KB2000",
+      "server": "CN",
+      "nv": "10010111",
+      "fallback_nvs": ["", "10010111"],
+      "ota_candidates": [
+        "KB2000_11.F.01_0001_100001010000",
+        "KB2000_11.F.13_2130_202211010000",
+        "KB2000_11.F.63_2630_202306010000",
+        "KB2000_11.C.36_1360_202209010000"
+      ],
+      "android": 13
+    },
+    "KB2005_GLO_OxygenOS13": {
+      "label": "OnePlus 8T Global/NA — OxygenOS 13.1 (Android 13, GMS + ID)",
+      "os": "OxygenOS 13.1",
+      "model": "KB2005",
+      "product": "KB2005",
+      "server": "GL",
+      "nv": "10100111",
+      "fallback_nvs": ["", "10100111", "01000100"],
+      "ota_candidates": [
+        "KB2005_11.F.01_0001_100001010000",
+        "KB2005_11.F.13_2130_202211010000",
+        "KB2005_11.F.63_2630_202306010000",
+        "KB2005_11.C.36_1360_202209010000"
+      ],
+      "android": 13
+    },
+    "KB2003_EU_OxygenOS13": {
+      "label": "OnePlus 8T Europe — OxygenOS 13.1 (Android 13, GMS + ID)",
+      "os": "OxygenOS 13.1",
+      "model": "KB2003",
+      "product": "KB2003",
+      "server": "EU",
+      "nv": "01000100",
+      "fallback_nvs": ["01000100", ""],
+      "ota_candidates": [
+        "KB2003_11.F.01_0001_100001010000",
+        "KB2003_11.F.13_2130_202211010000",
+        "KB2003_11.F.63_2630_202306010000",
+        "KB2003_11.C.36_1360_202209010000"
+      ],
+      "android": 13
+    },
+    "KB2001_IN_OxygenOS13": {
+      "label": "OnePlus 8T India — OxygenOS 13.1 (Android 13, GMS + ID)",
+      "os": "OxygenOS 13.1",
+      "model": "KB2001",
+      "product": "KB2001",
+      "server": "IN",
+      "nv": "00011011",
+      "fallback_nvs": ["00011011", ""],
+      "ota_candidates": [
+        "KB2001_11.F.01_0001_100001010000",
+        "KB2001_11.F.13_2130_202211010000",
+        "KB2001_11.F.63_2630_202306010000",
+        "KB2001_11.C.36_1360_202209010000"
+      ],
+      "android": 13
+    }
+  }
+}

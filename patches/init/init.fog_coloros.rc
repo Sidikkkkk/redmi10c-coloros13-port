@@ -1,0 +1,29 @@
+# ==============================================================================
+# init.fog_coloros.rc — Redmi 10C (fog) ColorOS 13 / OxygenOS 13 Port Runtime Init
+# Mounted inside /system/etc/init/init.fog_coloros.rc
+# ==============================================================================
+
+on init
+    # Ensure /mnt/vendor exists and map merged /my_* partitions so both
+    # /my_<part> and /mnt/vendor/my_<part> resolve cleanly on Xiaomi super.
+    mkdir /mnt/vendor 0755 root system
+    symlink /my_product /mnt/vendor/my_product
+    symlink /my_stock /mnt/vendor/my_stock
+    symlink /my_heytap /mnt/vendor/my_heytap
+    symlink /my_bigball /mnt/vendor/my_bigball
+    symlink /my_carrier /mnt/vendor/my_carrier
+    symlink /my_region /mnt/vendor/my_region
+    symlink /my_engineering /mnt/vendor/my_engineering
+    symlink /my_manifest /mnt/vendor/my_manifest
+    symlink /my_company /mnt/vendor/my_company
+    symlink /my_preload /mnt/vendor/my_preload
+
+on post-fs-data
+    # Prevents false ColorOS "insufficient OTA storage" dialog on clean boot
+    mkdir /data/ota_package 0770 system cache
+    mkdir /data/ota_package/OTA 0770 system cache
+
+on boot
+    # Redmi 10C 60Hz IPS LCD baseline
+    setprop ro.surface_flinger.use_color_management false
+    setprop debug.sf.latch_unsignaled 1

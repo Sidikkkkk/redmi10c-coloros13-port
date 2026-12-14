@@ -1,0 +1,129 @@
+# ==============================================================================
+# Safe Debloat List for OnePlus 8T ColorOS 13 / OxygenOS 13 -> Redmi 10C (fog)
+# Goal:
+#   1. Prevent OTA updater from flashing OnePlus 8T firmware onto Redmi 10C.
+#   2. Remove SM8250 / OnePlus-only bloat & CN/carrier junk so EXT4 fits in
+#      Redmi 10C's 8.5 GiB super partition cleanly.
+#   3. NEVER remove SetupWizard (bootreg), FindMyPhone provider, SystemUI,
+#      Settings, Launcher, PermissionController, or GMS core dependencies.
+#
+# Prefix format:
+#   [SAFE]       Removed in both 'safe' and 'aggressive' modes
+#   [AGGRESSIVE] Removed only when DEBLOAT_LEVEL=aggressive (or auto-shrink)
+# Paths are relative to $BASE_IMAGES (e.g., system/my_stock/..., product/...)
+# ==============================================================================
+
+# --- CRITICAL: OPlus OTA / SAU (must remove to avoid bricking port) ---
+[SAFE] system/system_ext/priv-app/OTA
+[SAFE] system/system_ext/priv-app/OplusOTA
+[SAFE] system/system_ext/priv-app/SAU
+[SAFE] system/system_ext/priv-app/SAUHelper
+[SAFE] system/my_stock/app/OTA
+[SAFE] system/my_stock/priv-app/OTA
+[SAFE] system/my_stock/priv-app/Cota
+[SAFE] system/my_stock/priv-app/SAU
+[SAFE] system/my_stock/app/SAUHelper
+[SAFE] system/my_product/priv-app/OTA
+[SAFE] system/my_heytap/priv-app/OTA
+
+# --- Preinstalled user-removable / promotional / CN apps ---
+[SAFE] system/my_stock/del-app
+[SAFE] system/my_preload/del-app
+[SAFE] system/my_preload/app
+[SAFE] system/my_company/app
+[SAFE] system/my_bigball/del-app
+[SAFE] system/my_heytap/del-app
+[SAFE] system/my_stock/non_overlay/app
+[SAFE] system/my_stock/app/OplusOperationManual
+[SAFE] system/my_stock/app/OplusPhoneActivation
+[SAFE] system/my_stock/app/ARCore
+[SAFE] system/my_stock/app/Karaoke
+[SAFE] system/my_stock/app/KeKePay
+[SAFE] system/my_stock/app/SecurePay
+[SAFE] system/my_stock/app/SoftsimRedteaRoaming
+[SAFE] system/my_stock/app/ChildrenSpace
+[SAFE] system/my_stock/app/Instant
+[SAFE] system/my_stock/app/Pictorial
+[SAFE] system/my_stock/app/Browser
+[SAFE] system/my_stock/app/ColorDirectService
+[SAFE] system/my_stock/app/FloatAssistant
+[SAFE] system/my_stock/app/PhoneNOAreaInquireProvider
+[SAFE] system/my_stock/priv-app/KeKeMarket
+[SAFE] system/my_stock/priv-app/KeKeThemeSpace
+[SAFE] system/my_stock/priv-app/KeKeUserCenter
+[SAFE] system/my_stock/priv-app/AccessCard
+[SAFE] system/my_stock/priv-app/DCS
+[SAFE] system/my_stock/priv-app/DSF
+[SAFE] system/my_stock/priv-app/Shelper
+[SAFE] system/my_stock/priv-app/StdSP
+[SAFE] system/my_stock/priv-app/LinktoWindows
+[SAFE] system/my_stock/priv-app/MediaTurbo
+[SAFE] system/my_stock/etc/Omoji
+[SAFE] system/my_stock/opex/Omoji.opex
+[SAFE] system/my_heytap/app/HeyTapCloud
+[SAFE] system/my_heytap/app/NearMeMarket
+[SAFE] system/my_heytap/priv-app/HeyTapCloud
+[SAFE] system/my_product/app/AONService
+[SAFE] system/my_product/app/Facebook-appmanager
+[SAFE] system/my_product/app/Facebook-installer
+[SAFE] system/my_product/app/Facebook-services
+[SAFE] system/my_product/app/YandexKeyboardV
+[SAFE] system/my_product/app/Netflix_Activation
+[SAFE] system/my_product/app/Netflix_Stub
+[SAFE] system/my_product/priv-app/Facebook-installer
+[SAFE] system/my_product/priv-app/Facebook-services
+[SAFE] system/system_ext/app/Olc
+[SAFE] system/system_ext/app/OplusQualityProtect
+[SAFE] system/system_ext/priv-app/OplusQualityProtect
+[SAFE] system/system_ext/app/PowerMonitor
+[SAFE] system_ext/app/Olc
+[SAFE] system_ext/app/OplusQualityProtect
+[SAFE] system_ext/app/PowerMonitor
+
+# --- OnePlus 8T AMOLED / Live Wallpaper / Hardware-specific bloat ---
+[SAFE] system/my_product/app/AOD
+[SAFE] system/my_product/priv-app/AOD
+[SAFE] system/my_stock/app/AOD
+[SAFE] system/my_stock/priv-app/AOD
+[SAFE] system/my_product/app/OplusLiveWallpaper
+[SAFE] system/my_product/media/bootanimation_old
+
+# --- AGGRESSIVE: Large preinstalled Google/OEM apps (user can install from Play Store) ---
+[AGGRESSIVE] product/app/Chrome
+[AGGRESSIVE] product/app/Chrome64
+[AGGRESSIVE] product/app/YouTube
+[AGGRESSIVE] product/app/Gmail2
+[AGGRESSIVE] product/app/Maps
+[AGGRESSIVE] product/app/Photos
+[AGGRESSIVE] product/app/Drive
+[AGGRESSIVE] product/app/Duo
+[AGGRESSIVE] product/app/Meet
+[AGGRESSIVE] product/app/Videos
+[AGGRESSIVE] product/app/Music2
+[AGGRESSIVE] product/app/YouTubeMusicPrebuilt
+[AGGRESSIVE] product/app/CalendarGooglePrebuilt
+[AGGRESSIVE] product/app/Docs
+[AGGRESSIVE] product/app/Sheets
+[AGGRESSIVE] product/app/Slides
+[AGGRESSIVE] product/app/News
+[AGGRESSIVE] product/app/Podcasts
+[AGGRESSIVE] product/priv-app/AndroidAutoStubPrebuilt
+[AGGRESSIVE] product/priv-app/Velvet
+[AGGRESSIVE] system/my_product/app/Chrome64
+[AGGRESSIVE] system/my_product/app/YouTube
+[AGGRESSIVE] system/my_product/app/Gmail2
+[AGGRESSIVE] system/my_product/app/Maps
+[AGGRESSIVE] system/my_product/app/Photos
+[AGGRESSIVE] system/my_product/app/Meet
+[AGGRESSIVE] system/my_product/app/CalendarGoogle
+[AGGRESSIVE] system/my_product/app/GoogleLens
+[AGGRESSIVE] system/my_product/app/GoogleWallet
+[AGGRESSIVE] system/my_product/app/GPay3
+[AGGRESSIVE] system/my_stock/app/CloudService
+[AGGRESSIVE] system/my_stock/priv-app/GlobalSearch
+[AGGRESSIVE] system/my_stock/priv-app/SceneService
+[AGGRESSIVE] system/my_stock/priv-app/SecurityGuard
+[AGGRESSIVE] system/my_stock/priv-app/PhoneManager
+[AGGRESSIVE] system/my_stock/priv-app/Metis
+[AGGRESSIVE] system/my_product/app/Wallpaper
+[AGGRESSIVE] system/my_product/priv-app/Wallpaper

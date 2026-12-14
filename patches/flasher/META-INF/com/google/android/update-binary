@@ -1,0 +1,108 @@
+#!/sbin/sh
+# ==============================================================================
+# Redmi 10C (fog/rain/wind) — ColorOS 13 / OxygenOS 13 Recovery Flasher
+# Supports OrangeFox & TWRP (Virtual A/B, chunked raw super.img <= 1.5 GiB/chunk)
+# ==============================================================================
+set -e
+
+ZIP="$3"
+OUTFD="/proc/self/fd/$2"
+
+ui_print() {
+    printf 'ui_print %s\nui_print\n' "$1" > "$OUTFD"
+}
+
+abort() {
+    ui_print "[ERROR] $1"
+    exit 1
+}
+
+ui_print "================================================"
+ui_print "  Redmi 10C (fog) - OnePlus 8T ColorOS/OOS 13"
+ui_print "  Custom Port Flasher (Virtual A/B EXT4)"
+ui_print "================================================"
+
+# Verify target device codename (fog / rain / wind)
+DEV="$(getprop ro.product.device 2>/dev/null || getprop ro.build.product 2>/dev/null || echo unknown)"
+ui_print "> Detected device: $DEV"
+case "$DEV" in
+    fog|rain|wind|fog_*|unknown)
+        ui_print "> Device check passed."
+        ;;
+    *)
+        ui_print "[WARN] Expected fog/rain/wind, detected '$DEV'. Continuing in 3s..."
+        sleep 3
+        ;;
+esac
+
+# Locate block device directory
+if [ -d /dev/block/bootdevice/by-name ]; then
+    PART_DIR=/dev/block/bootdevice/by-name
+elif [ -d /dev/block/by-name ]; then
+    PART_DIR=/dev/block/by-name
+else
+    abort "Could not locate by-name block partition directory!"
+fi
+ui_print "> Block path: $PART_DIR"
+
+# Switch active boot slot to A (slot 0) so device boots the flashed _a dynamic partitions
+if command -v bootctl >/dev/null 2>&1; then
+    ui_print "> Setting active boot slot to A (slot 0)..."
+    bootctl set-active-boot-slot 0 2>/dev/null || true
+elif [ -x /system/bin/bootctl ]; then
+    /system/bin/bootctl set-active-boot-slot 0 2>/dev/null || true
+else
+    ui_print "[NOTE] bootctl not found in recovery; ensure Slot A is active before rebooting!"
+fi
+
+flash_ab_partition() {
+    local name="$1"
+    local zip_entry="images/${name}.img"
+    if ! unzip -Z1 "$ZIP" "$zip_entry" >/dev/null 2>&1; then
+        return 0
+    fi
+    if [ -e "${PART_DIR}/${name}_a" ] && [ -e "${PART_DIR}/${name}_b" ]; then
+        ui_print "> Flashing ${name}_a and ${name}_b..."
+        unzip -p "$ZIP" "$zip_entry" > "${PART_DIR}/${name}_a"
+        unzip -p "$ZIP" "$zip_entry" > "${PART_DIR}/${name}_b"
+    elif [ -e "${PART_DIR}/${name}" ]; then
+        ui_print "> Flashing ${name}..."
+        unzip -p "$ZIP" "$zip_entry" > "${PART_DIR}/${name}"
+    else
+        ui_print "[SKIP] Partition ${name} not present on device"
+    fi
+}
+
+ui_print "----- Flashing Boot & VBMeta Images -----"
+for part in vbmeta vbmeta_system vbmeta_vendor dtbo vendor_boot boot; do
+    flash_ab_partition "$part"
+done
+
+ui_print "----- Flashing super (Virtual A/B Raw EXT4) -----"
+[ -e "${PART_DIR}/super" ] || abort "super partition block device not found at ${PART_DIR}/super!"
+
+CHUNKS="$(unzip -Z1 "$ZIP" 'super/super.img.*' 2>/dev/null | sort || true)"
+if [ -n "$CHUNKS" ]; then
+    ui_print "> Streaming chunked raw super.img to ${PART_DIR}/super..."
+    (
+        for chunk in $CHUNKS; do
+            unzip -p "$ZIP" "$chunk"
+        done
+    ) > "${PART_DIR}/super"
+elif unzip -Z1 "$ZIP" 'super/super.img' >/dev/null 2>&1; then
+    ui_print "> Streaming super/super.img to ${PART_DIR}/super..."
+    unzip -p "$ZIP" 'super/super.img' > "${PART_DIR}/super"
+else
+    abort "No super image found inside ZIP!"
+fi
+
+sync
+ui_print "> Clearing dalvik/art cache..."
+rm -rf /data/dalvik-cache/arm /data/dalvik-cache/arm64 2>/dev/null || true
+
+ui_print "================================================"
+ui_print "  INSTALL COMPLETE!"
+ui_print "  WAJIB: Format Data (yes) untuk instalasi awal"
+ui_print "  Pastikan Active Slot = A sebelum Reboot System"
+ui_print "================================================"
+exit 0

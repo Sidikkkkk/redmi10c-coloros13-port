@@ -1,0 +1,16 @@
+# Build & temporary workspaces
+build/
+downloads/
+out/
+tools/
+work/
+*.img
+*.zip
+*.tgz
+*.tar.gz
+*.zst
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

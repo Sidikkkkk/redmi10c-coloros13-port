@@ -1,0 +1,6 @@
+# Additional OPlus SELinux property contexts for cross-OEM Xiaomi -> ColorOS/OxygenOS 13 port
+ro.vendor.oplus. u:object_r:vendor_default_prop:s0
+ro.oplus. u:object_r:exported_default_prop:s0
+persist.vendor.oplus. u:object_r:vendor_default_prop:s0
+persist.sys.oplus. u:object_r:system_prop:s0
+sys.oplus. u:object_r:system_prop:s0

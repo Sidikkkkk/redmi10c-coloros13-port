@@ -1,0 +1,247 @@
+name: Port OnePlus 8T ColorOS 13 to Redmi 10C (fog)
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_rom_preset:
+        description: "Base ROM Redmi 10C (MIUI 14 Android 13)"
+        required: true
+        type: choice
+        default: global_V14.0.9.0.TGEMIXM
+        options:
+          - global_V14.0.9.0.TGEMIXM
+          - indonesia_V14.0.6.0.TGEIDXM
+          - india_V14.0.7.0.TGEINXM
+          - custom_url
+      base_rom_custom_url:
+        description: "Custom Base ROM URL (hanya jika base_rom_preset = custom_url)"
+        required: false
+        type: string
+        default: ""
+      oneplus8t_preset:
+        description: "Donor OTA OnePlus 8T (ColorOS 13.1 CN / OxygenOS 13.1 GLO/EU/IN)"
+        required: true
+        type: choice
+        default: KB2000_CN_ColorOS13
+        options:
+          - KB2000_CN_ColorOS13
+          - KB2005_GLO_OxygenOS13
+          - KB2003_EU_OxygenOS13
+          - KB2001_IN_OxygenOS13
+          - custom_url
+      port_rom_custom_url:
+        description: "Custom OnePlus 8T Full OTA ZIP URL (opsional; menimpa auto-fetch jika diisi)"
+        required: false
+        type: string
+        default: ""
+      output_format:
+        description: "Format Output ROM"
+        required: true
+        type: choice
+        default: recovery_zip
+        options:
+          - recovery_zip
+          - fastboot_zip
+          - both
+      debloat_level:
+        description: "Level Debloat (safe akan otomatis naik ke aggressive jika mendekati 8.5 GiB)"
+        required: true
+        type: choice
+        default: safe
+        options:
+          - safe
+          - aggressive
+      selinux_permissive:
+        description: "Set SELinux Permissive di boot/vendor_boot (disarankan untuk bring-up awal)"
+        required: false
+        type: boolean
+        default: true
+      enable_early_adb:
+        description: "Aktifkan early insecure ADB (ro.adb.secure=0) untuk ambil logcat jika bootloop"
+        required: false
+        type: boolean
+        default: true
+      publish_github_release:
+        description: "Upload juga ke GitHub Releases (otomatis split <=1.8 GiB/part)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fog-op8t-port-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build_port:
+    name: Build Redmi 10C (fog) <- OnePlus 8T Port
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      DEBLOAT_LEVEL: ${{ inputs.debloat_level }}
+      SELINUX_PERMISSIVE: ${{ inputs.selinux_permissive }}
+      ENABLE_EARLY_ADB: ${{ inputs.enable_early_adb }}
+      OUTPUT_FORMAT: ${{ inputs.output_format }}
+      DISABLE_AVB: "true"
+      DELETE_ARCHIVE_AFTER_UNPACK: "true"
+
+    steps:
+      - name: Reclaim Runner Disk Space (~25-30 GB)
+        uses: easimon/maximize-build-space@v10
+        with:
+          root-reserve-mb: 1024
+          swap-size-mb: 4096
+          remove-android: "true"
+          remove-dotnet: "true"
+          remove-haskell: "true"
+          remove-codeql: "true"
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Android Porting Toolchain
+        run: |
+          chmod +x scripts/*.sh scripts/*.py
+          bash scripts/setup_tools.sh
+          df -h
+
+      - name: Resolve Base (Redmi 10C) & Port (OnePlus 8T) URLs
+        id: resolve
+        run: |
+          set -Eeuo pipefail
+          source config/fog_device.env
+
+          case "${{ inputs.base_rom_preset }}" in
+            global_V14.0.9.0.TGEMIXM)
+              BASE_URL="$BASE_URL_GLOBAL"
+              BASE_VER="$BASE_VERSION_GLOBAL"
+              ;;
+            indonesia_V14.0.6.0.TGEIDXM)
+              BASE_URL="$BASE_URL_ID"
+              BASE_VER="$BASE_VERSION_ID"
+              ;;
+            india_V14.0.7.0.TGEINXM)
+              BASE_URL="$BASE_URL_IN"
+              BASE_VER="$BASE_VERSION_IN"
+              ;;
+            custom_url)
+              BASE_URL="${{ inputs.base_rom_custom_url }}"
+              BASE_VER="CustomBase"
+              ;;
+          esac
+          [[ -n "$BASE_URL" ]] || { echo "::error::Base ROM URL kosong!"; exit 1; }
+
+          PORT_URL="${{ inputs.port_rom_custom_url }}"
+          PORT_ALT_URL=""
+          PORT_VER="${{ inputs.oneplus8t_preset }}"
+
+          if [[ -z "$PORT_URL" ]]; then
+            if [[ "${{ inputs.oneplus8t_preset }}" == "custom_url" ]]; then
+              echo "::error::Isi port_rom_custom_url jika memilih oneplus8t_preset=custom_url!"
+              exit 1
+            fi
+            mkdir -p build
+            python3 scripts/fetch_oneplus8t_ota.py \
+              --config config/oneplus8t_donors.json \
+              --variant "${{ inputs.oneplus8t_preset }}" \
+              --output-json build/op8t_ota.json
+            PORT_URL="$(jq -r '.url' build/op8t_ota.json)"
+            PORT_ALT_URL="$(jq -r '.alt_url' build/op8t_ota.json)"
+            PORT_VER="$(jq -r '.version // .ota_version' build/op8t_ota.json | sed -E 's/[^A-Za-z0-9._-]+/_/g')"
+          else
+            PORT_VER="OP8T_Custom"
+          fi
+
+          BUILD_TAG="ColorOS13_${PORT_VER}_to_Redmi10C_fog_${BASE_VER}"
+          echo "base_url=$BASE_URL" >> "$GITHUB_OUTPUT"
+          echo "base_ver=$BASE_VER" >> "$GITHUB_OUTPUT"
+          echo "port_url=$PORT_URL" >> "$GITHUB_OUTPUT"
+          echo "port_alt_url=$PORT_ALT_URL" >> "$GITHUB_OUTPUT"
+          echo "port_ver=$PORT_VER" >> "$GITHUB_OUTPUT"
+          echo "build_tag=$BUILD_TAG" >> "$GITHUB_OUTPUT"
+          echo "Resolved Build Tag: $BUILD_TAG"
+
+      - name: Download & Unpack Redmi 10C Base ROM
+        run: |
+          mkdir -p downloads build/baserom
+          BASE_EXT="zip"
+          [[ "${{ steps.resolve.outputs.base_url }}" == *.tgz ]] && BASE_EXT="tgz"
+          bash scripts/download_rom.sh \
+            "${{ steps.resolve.outputs.base_url }}" \
+            "downloads/baserom.${BASE_EXT}" \
+            "Redmi 10C Base ROM (${{ steps.resolve.outputs.base_ver }})"
+          # Extract only needed Redmi 10C partitions to conserve runner disk
+          BASE_PARTS="boot,vendor_boot,dtbo,vbmeta,vbmeta_system,vbmeta_vendor,vendor,odm,product,mi_ext"
+          bash scripts/unpack_rom.sh "downloads/baserom.${BASE_EXT}" "build/baserom" "base" "$BASE_PARTS"
+
+      - name: Download & Unpack OnePlus 8T Donor OTA
+        run: |
+          mkdir -p downloads build/portrom
+          bash scripts/download_rom.sh \
+            "${{ steps.resolve.outputs.port_url }}" \
+            "downloads/portrom.zip" \
+            "OnePlus 8T Donor OTA (${{ steps.resolve.outputs.port_ver }})" \
+            "${{ steps.resolve.outputs.port_alt_url }}"
+          # Extract only OPlus OS/framework partitions (skip 50+ SM8250 firmware images)
+          PORT_PARTS="system,product,system_ext,vendor,odm,my_product,my_engineering,my_stock,my_carrier,my_region,my_bigball,my_heytap,my_manifest,my_company,my_preload"
+          bash scripts/unpack_rom.sh "downloads/portrom.zip" "build/portrom" "port" "$PORT_PARTS"
+
+      - name: Apply OnePlus 8T -> Redmi 10C (fog) Port Patches
+        run: |
+          bash scripts/port_fog_oneplus8t.sh "build/baserom/images" "build/portrom/images"
+          rm -rf build/portrom
+
+      - name: Patch VBMeta, fstab & Bring-Up Boot Config
+        run: |
+          bash scripts/patch_boot_vbmeta.sh "build/baserom/images"
+
+      - name: Repack EXT4 Logical Partitions & Virtual A/B super.img
+        run: |
+          bash scripts/repack_rom.sh "build/baserom/images" "out" "${{ steps.resolve.outputs.build_tag }}"
+          rm -rf build/baserom
+
+      - name: Upload ROM Output as GitHub Actions Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.resolve.outputs.build_tag }}
+          path: |
+            out/*.zip
+            out/SHA256SUMS.txt
+          retention-days: 14
+          compression-level: 0
+
+      - name: Publish Split Assets to GitHub Release (Optional)
+        if: ${{ inputs.publish_github_release == true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/split_for_release.sh "out" "out/release_assets"
+          TAG="fog-op8t-r${{ github.run_number }}"
+          gh release create "$TAG" out/release_assets/* \
+            --title "${{ steps.resolve.outputs.build_tag }}" \
+            --notes "Automated OnePlus 8T (${{ steps.resolve.outputs.port_ver }}) -> Redmi 10C (fog / ${{ steps.resolve.outputs.base_ver }}) ColorOS/OxygenOS 13 port build. Jika file terpecah (.part000/.part001), gabungkan dulu dengan \`cat *.part* > rom.zip\` (Linux/Android) atau \`copy /b *.part* rom.zip\` (Windows)."
+
+      - name: Write Build Summary
+        run: |
+          {
+            echo "## Redmi 10C (\`fog\`) ← OnePlus 8T ColorOS/OxygenOS 13 Port Build"
+            echo ""
+            echo "- **Build Tag**: \`${{ steps.resolve.outputs.build_tag }}\`"
+            echo "- **Base ROM**: \`${{ steps.resolve.outputs.base_ver }}\` (Redmi 10C MIUI 14 Android 13)"
+            echo "- **Donor OTA**: \`${{ steps.resolve.outputs.port_ver }}\` (OnePlus 8T)"
+            echo "- **Output Format**: \`${{ inputs.output_format }}\`"
+            echo "- **SELinux Permissive**: \`${{ inputs.selinux_permissive }}\`"
+            echo "- **Early Insecure ADB**: \`${{ inputs.enable_early_adb }}\`"
+            echo ""
+            echo "### SHA256 Checksums"
+            echo '```'
+            cat out/SHA256SUMS.txt || true
+            echo '```'
+            echo ""
+            echo "### Catatan Flashing Penting"
+            echo "1. Pastikan **Active Slot = A** sebelum reboot (skrip flasher sudah otomatis mengatur ke Slot A)."
+            echo "2. **WAJIB Format Data** (\`yes\` di OrangeFox/TWRP atau \`fastboot -w\`) untuk instalasi pertama."
+            echo "3. Jika bootloop di bootlogo/bootanimation, sambungkan ke PC lalu ambil log: \`adb logcat > bootlog.txt\`."
+          } >> "$GITHUB_STEP_SUMMARY"
