@@ -74,11 +74,13 @@ curl -fsSL --retry 3 -o "$TOOLS_DIR/pdg.tar.gz" "$PDG_URL"
 tar -xzf "$TOOLS_DIR/pdg.tar.gz" -C "$BIN_DIR" payload-dumper-go
 chmod +x "$BIN_DIR/payload-dumper-go"
 rm -f "$TOOLS_DIR/pdg.tar.gz"
-log TOOLS "Installed payload-dumper-go: $("$BIN_DIR/payload-dumper-go" -V 2>&1 || echo ok)"
+log TOOLS "Installed payload-dumper-go ($(stat -c%s "$BIN_DIR/payload-dumper-go") bytes)"
 
 phase "FETCHING EROFS-TOOLS (extract.erofs / mkfs.erofs)"
+GH_CURL_ARGS=()
+[[ -n "${GH_TOKEN:-}" ]] && GH_CURL_ARGS=(-H "Authorization: Bearer $GH_TOKEN")
 EROFS_API="https://api.github.com/repos/sekaiacg/erofs-tools/releases/latest"
-EROFS_URL=$(curl -fsSL "$EROFS_API" | jq -r '.assets[] | select(.name | test("Linux_x86_64.*\\.zip$")) | .browser_download_url' | head -n 1 || true)
+EROFS_URL=$(curl -fsSL "${GH_CURL_ARGS[@]}" "$EROFS_API" 2>/dev/null | jq -r '.assets[] | select(.name | test("Linux_x86_64.*\\.zip$")) | .browser_download_url' | head -n 1 || true)
 if [[ -n "$EROFS_URL" && "$EROFS_URL" != "null" ]]; then
     log TOOLS "Downloading erofs-tools from $EROFS_URL"
     curl -fsSL --retry 3 -o "$TOOLS_DIR/erofs-tools.zip" "$EROFS_URL"
@@ -109,19 +111,15 @@ curl -fsSL --retry 3 -o "$BIN_DIR/sdat2img.py" \
     || curl -fsSL --retry 3 -o "$BIN_DIR/sdat2img.py" "$NOTHINGSVN_BASE/sdat2img.py"
 chmod +x "$BIN_DIR/sdat2img.py"
 
-IMGEXT_REPO_API="https://api.github.com/repos/ncd03-nb/nothingsvn_xiaomi-oplus-toolbuild/contents/bin/imgextractor"
-IMGEXT_FILES=$(curl -fsSL "$IMGEXT_REPO_API" | jq -r '.[] | select(.type=="file") | .download_url')
-if [[ -n "$IMGEXT_FILES" ]]; then
-    while IFS= read -r furl; do
-        [[ -z "$furl" ]] && continue
-        fname=$(basename "$furl")
-        curl -fsSL --retry 3 -o "$IMGEXT_DIR/$fname" "$furl"
-    done <<< "$IMGEXT_FILES"
-    chmod +x "$IMGEXT_DIR"/*.py 2>/dev/null || true
-    log TOOLS "Installed imgextractor into $IMGEXT_DIR"
-else
-    log WARN "Could not fetch imgextractor from GitHub; EXT4 unpack will use loop-mount fallback."
-fi
+IMGEXT_RAW_BASE="https://raw.githubusercontent.com/ncd03-nb/nothingsvn_xiaomi-oplus-toolbuild/main/bin/imgextractor"
+IMGEXT_RAW_ALT="https://raw.githubusercontent.com/toraidl/coloros_port/COS16/OOS16/bin/imgextractor"
+for fname in imgextractor.py ext4.py; do
+    curl -fsSL --retry 3 -o "$IMGEXT_DIR/$fname" "$IMGEXT_RAW_BASE/$fname" \
+        || curl -fsSL --retry 3 -o "$IMGEXT_DIR/$fname" "$IMGEXT_RAW_ALT/$fname" \
+        || log WARN "Could not fetch $fname; EXT4 unpack will fall back to loop mount"
+done
+chmod +x "$IMGEXT_DIR"/*.py 2>/dev/null || true
+[[ -f "$IMGEXT_DIR/imgextractor.py" && -f "$IMGEXT_DIR/ext4.py" ]] && log TOOLS "Installed imgextractor into $IMGEXT_DIR" || true
 
 phase "VERIFYING INSTALLED TOOLCHAIN"
 for req in payload-dumper-go extract.erofs mkfs.erofs lpmake lpunpack make_ext4fs e2fsdroid magiskboot simg2img; do

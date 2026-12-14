@@ -102,6 +102,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Android Porting Toolchain
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           chmod +x scripts/*.sh scripts/*.py
           bash scripts/setup_tools.sh
